@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Tejo Virtual CCOT</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="login">
+  <h2>Tejo Virtual CCOT</h2>
+  <input id="nombre" placeholder="Tu nombre">
+  <input id="codigo" placeholder="Código de acceso">
+  <button onclick="iniciar()">Ingresar</button>
+</div>
+
+<div id="juego" style="display:none;">
+  <h3 id="timer">20</h3>
+  <h4 id="progreso"style="color:#555;"></h4>
+  <h2 id="pregunta"></h2>
+  <img id="imgPregunta" style="display:none; max-width:90%;">
+  <div id="opciones"></div>
+</div>
+
+<div id="ranking" style="display:none;">
+  <h2>Ranking</h2>
+  <table border="1">
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Puntaje</th>
+        <th>Fecha</th>
+      </tr>
+    </thead>
+    <tbody id="tablaRanking"></tbody>
+  </table>
+</div>
+
+<audio id="okSound" src="ok.mp3"></audio>
+<audio id="failSound" src="fail.mp3"></audio>
+
+<script src="app.js"></script>
+</body>
+</html>
