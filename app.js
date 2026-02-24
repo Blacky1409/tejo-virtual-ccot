@@ -216,6 +216,11 @@ function validarRelacion() {
    SIGUIENTE
 ========================= */
 function siguiente() {
+  if (indice >= preguntas.length - 1) {
+    finalizarJuego();
+    return;
+  }
+
   indice++;
   mostrarPregunta();
 }
