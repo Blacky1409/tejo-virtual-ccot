@@ -8,6 +8,8 @@ let tiempo = 20;
 let timer;
 let indice = 0;
 let jugador = "";
+let lanzamientos = 0;
+let preguntasCargadas = false;
 
 /* =========================
    UTILIDAD: PARSER CSV
@@ -62,6 +64,8 @@ fetch(SHEET_URL)
 
     preguntas.sort(() => Math.random() - 0.5);
 preguntas = preguntas.slice(0, 10);
+
+preguntasCargadas = true;
   });
 
 /* =========================
@@ -86,6 +90,12 @@ function iniciarTimer() {
    INICIAR JUEGO
 ========================= */
 function iniciar() {
+
+  if (!preguntasCargadas) {
+    alert("Las preguntas aún están cargando, intenta nuevamente en unos segundos");
+    return;
+  }
+
   const nombre = document.getElementById("nombre").value.trim();
   const codigo = document.getElementById("codigo").value.trim();
 
@@ -93,11 +103,13 @@ function iniciar() {
   if (codigo !== CODIGO_ACCESO) return alert("Código incorrecto");
 
   jugador = nombre;
+  lanzamientos = 0;
   document.getElementById("login").style.display = "none";
   document.getElementById("juego").style.display = "block";
 
   mostrarPregunta();
 }
+
 
 /* =========================
    MOSTRAR PREGUNTA
@@ -158,8 +170,12 @@ document.getElementById("progreso").innerText =
 function validar(op) {
   clearInterval(timer);
 
+  console.log("Seleccionado:", op);
+  console.log("Correcta:", preguntas[indice].correcta);
+
   if (op === preguntas[indice].correcta) {
     puntaje += 10;
+    lanzamientos++;
     document.getElementById("okSound").play();
   } else {
     document.getElementById("failSound").play();
@@ -167,7 +183,6 @@ function validar(op) {
 
   siguiente();
 }
-
 /* =========================
    VALIDAR REL (CORREGIDO)
 ========================= */
@@ -206,21 +221,128 @@ function siguiente() {
 }
 
 /* =========================
-   FINAL
+   FINAL PREGUNTAS
 ========================= */
 function finalizarJuego() {
+  document.getElementById("juego").style.display = "none";
+  document.getElementById("tejoGame").style.display = "block";
 
-  alert(`Juego terminado\nPuntaje: ${puntaje}`);
+  document.getElementById("lanzamientosRestantes").innerText = lanzamientos;
 
-  fetch(SCRIPT_URL, {
-    method: "POST",
-    body: JSON.stringify({
-      nombre: jugador,
-      puntaje: puntaje,
-      fecha: new Date().toLocaleString()
-    })
-  })
-  .then(() => console.log("Resultado guardado"))
-  .catch(() => console.log("Error guardando resultado"));
+  iniciarTejo();
 }
 
+/* =========================
+   INICIALIZAR CANCHA
+========================= */
+let canvas;
+let ctx;
+let tejo = { x: 250, y: 280 };
+
+function iniciarTejo() {
+  canvas = document.getElementById("canchaTejo");
+  ctx = canvas.getContext("2d");
+
+  dibujarCancha();
+}
+
+/* =========================
+   DIBUJAR CANCHA
+========================= */
+
+function dibujarCancha() {
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Fondo
+  ctx.fillStyle = "#caa472";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Bocin (objetivo)
+  ctx.beginPath();
+  ctx.arc(250, 40, 15, 0, Math.PI * 2);
+  ctx.fillStyle = "red";
+  ctx.fill();
+
+  // Tejo
+  ctx.beginPath();
+  ctx.arc(tejo.x, tejo.y, 12, 0, Math.PI * 2);
+  ctx.fillStyle = "gray";
+  ctx.fill();
+}
+
+/* =========================
+   LANZAR TEJO
+========================= */
+
+function lanzarTejo() {
+
+  if (lanzamientos <= 0) return;
+
+  lanzamientos--;
+  document.getElementById("lanzamientosRestantes").innerText = lanzamientos;
+
+  let direccion = parseInt(document.getElementById("direccion").value);
+  let fuerza = parseInt(document.getElementById("fuerza").value);
+
+  let velocidadX = direccion * 0.1;
+  let velocidadY = -fuerza;
+
+  let intervalo = setInterval(() => {
+
+    tejo.x += velocidadX;
+    tejo.y += velocidadY;
+
+    velocidadY += 0.5; // gravedad
+
+    dibujarCancha();
+
+    if (tejo.y > 280) {
+
+      clearInterval(intervalo);
+      calcularPuntajeTejo();
+
+      tejo.x = 250;
+      tejo.y = 280;
+      dibujarCancha();
+
+      if (lanzamientos === 0) mostrarResultadoFinal();
+    }
+
+  }, 30);
+}
+
+/* =========================
+   CALCULAR PUNTAJE
+========================= */
+
+function calcularPuntajeTejo() {
+
+  let distancia = Math.sqrt(
+    Math.pow(tejo.x - 250, 2) +
+    Math.pow(tejo.y - 40, 2)
+  );
+
+  let puntos = 0;
+
+  if (distancia < 20) puntos = 100;
+  else if (distancia < 50) puntos = 50;
+  else if (distancia < 80) puntos = 20;
+
+  puntaje += puntos;
+
+  alert("Ganaste " + puntos + " puntos!");
+}
+
+/* =========================
+   RESULTADO FINAL
+========================= */
+
+function mostrarResultadoFinal() {
+
+  alert(`Juego terminado 🎉
+Puntaje total: ${puntaje}`);
+
+  document.getElementById("ranking").style.display = "block";
+
+}
